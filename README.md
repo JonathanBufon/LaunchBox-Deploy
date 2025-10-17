@@ -177,8 +177,10 @@ docker compose exec php composer install
 **5. Configurar Base de Dados**
 
 ```bash
-docker compose exec php php bin/console doctrine:database:create
-docker compose exec php php bin/console doctrine:migrations:migrate
+docker compose exec php php bin/console doctrine:database:create --if-not-exists
+docker compose exec php php bin/console make:migration
+docker compose exec php php bin/console doctrine:migrations:migrate -n
+docker compose exec php php bin/console messenger:setup-transports
 ```
 
 **6. Iniciar o Worker do Messenger**
