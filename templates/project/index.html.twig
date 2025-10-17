@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Projetos - LaunchBox Deploy{% endblock %}
+
+{% block body %}
+    <main class="flex-1 p-6 lg:p-10">
+        <!-- Cabeçalho -->
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 class="text-3xl font-bold text-white">Projetos Cadastrados</h2>
+                <p class="text-gray-400 mt-1">Gerencie, edite e inicie deploys para seus projetos.</p>
+            </div>
+            <a href="{{ path('app_project_new') }}" class="inline-flex items-center justify-center px-4 py-2 bg-blue-600 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 active:bg-blue-800 transition ease-in-out duration-150">
+                Novo Projeto
+            </a>
+        </header>
+
+        {# TODO: Adicionar flash messages de sucesso/erro aqui #}
+
+        <!-- Tabela de Projetos -->
+        <div class="bg-gray-800 rounded-lg border border-gray-700 shadow-lg">
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm text-left text-gray-400">
+                    <thead class="text-xs text-gray-400 uppercase bg-gray-700/50">
+                    <tr>
+                        <th scope="col" class="px-6 py-3">Nome</th>
+                        <th scope="col" class="px-6 py-3">Provedor</th>
+                        <th scope="col" class="px-6 py-3">Repositório</th>
+                        <th scope="col" class="px-6 py-3">Data de Criação</th>
+                        <th scope="col" class="px-6 py-3 text-right">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for project in projects %}
+                        <tr class="border-b border-gray-700 hover:bg-gray-700/40 transition-colors duration-150">
+                            <th scope="row" class="px-6 py-4 font-medium text-white whitespace-nowrap">{{ project.name }}</th>
+                            <td class="px-6 py-4">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-{{ project.provider == 'github' ? 'gray' : 'orange' }}-800 text-{{ project.provider == 'github' ? 'gray' : 'orange' }}-300 capitalize">
+                                {{ project.provider }}
+                            </span>
+                            </td>
+                            <td class="px-6 py-4 font-mono text-xs">{{ project.repositoryUrl }}</td>
+                            <td class="px-6 py-4">{{ project.createdAt ? project.createdAt|date('d/m/Y H:i') : '' }}</td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="flex justify-end items-center space-x-4">
+                                    <a href="{{ path('app_project_show', {'id': project.id}) }}" class="font-medium text-gray-400 hover:text-blue-500 transition-colors">Ver</a>
+                                    <a href="{{ path('app_project_edit', {'id': project.id}) }}" class="font-medium text-blue-500 hover:text-blue-400 transition-colors">Editar</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-10 text-center text-gray-500">
+                                <div class="flex flex-col items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-open mb-3"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"></path></svg>
+                                    <p>Nenhum projeto cadastrado ainda.</p>
+                                    <a href="{{ path('app_project_new') }}" class="mt-2 text-sm text-blue-500 hover:underline">Clique aqui para criar o primeiro.</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+{% endblock %}
+

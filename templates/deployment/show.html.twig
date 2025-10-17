@@ -1,0 +1,137 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Detalhes do Deploy #{{ deployment.id }}{% endblock %}
+
+{% block body %}
+    <main class="flex-1 p-6 lg:p-10">
+        <!-- Cabeçalho -->
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 class="text-3xl font-bold text-white">Detalhes do Deploy <span class="text-gray-500">#{{ deployment.id }}</span></h2>
+                <p class="text-gray-400 mt-1">Implantando <span class="font-semibold text-blue-400">{{ deployment.project.name }}</span> no servidor <span class="font-semibold text-blue-400">{{ deployment.server.name }}</span>.</p>
+            </div>
+            <a href="{{ path('app_deployment_index') }}" class="text-sm text-gray-400 hover:text-white transition-colors">
+                &larr; Voltar para o histórico
+            </a>
+        </header>
+
+        <div class="max-w-6xl mx-auto">
+            {# Detalhes e Área de Logs #}
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Coluna de Detalhes -->
+                <div id="details-panel" class="lg:col-span-1 bg-gray-800 rounded-lg border border-gray-700 shadow-lg p-6 h-fit">
+                    <h3 class="text-lg font-semibold text-white mb-4 border-b border-gray-700 pb-3">Informações</h3>
+                    <dl class="space-y-4">
+                        <div>
+                            <dt class="text-sm font-medium text-gray-400">Status</dt>
+                            <dd id="status-text" class="mt-1 text-sm font-semibold">
+                                {% if deployment.status == 'success' %}
+                                    <span class="text-green-400">Sucesso</span>
+                                {% elseif deployment.status == 'failed' %}
+                                    <span class="text-red-400">Falhou</span>
+                                {% elseif deployment.status == 'running' %}
+                                    <span class="text-yellow-400 animate-pulse">Executando...</span>
+                                {% else %}
+                                    <span class="text-gray-400">Pendente</span>
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-400">Branch / Card</dt>
+                            <dd class="mt-1 text-sm text-white font-mono">{{ deployment.branch }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-400">Iniciado em</dt>
+                            <dd class="mt-1 text-sm text-white">{{ deployment.createdAt|date('d/m/Y H:i:s') }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-400">Finalizado em</dt>
+                            <dd id="finished-at-text" class="mt-1 text-sm text-white">{{ deployment.finishedAt ? deployment.finishedAt|date('d/m/Y H:i:s') : 'N/A' }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Coluna de Logs -->
+                <div class="lg:col-span-2 bg-black rounded-lg border border-gray-700 shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-white mb-4">Logs em Tempo Real</h3>
+                    <div id="logs" class="font-mono text-sm text-gray-300 h-96 overflow-y-auto whitespace-pre-wrap" data-deployment-id="{{ deployment.id }}">
+                        Aguardando início do processo de deploy...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const logsContainer = document.getElementById('logs');
+            const statusText = document.getElementById('status-text');
+            const deploymentId = logsContainer.dataset.deploymentId;
+            const logUrl = `/deployment/${deploymentId}/logs`;
+
+            let intervalId = null;
+
+            // Adicionámos um parâmetro 'isPollingCall'
+            const fetchLogs = async (isPollingCall = false) => {
+                try {
+                    const response = await fetch(logUrl);
+                    if (!response.ok) {
+                        logsContainer.textContent += '\nErro ao buscar logs.';
+                        if (intervalId) clearInterval(intervalId);
+                        return;
+                    }
+
+                    const data = await response.json();
+
+                    logsContainer.textContent = data.content;
+                    logsContainer.scrollTop = logsContainer.scrollHeight;
+
+                    updateStatus(data.status);
+
+                    if (data.status === 'success' || data.status === 'failed') {
+                        if (intervalId) {
+                            clearInterval(intervalId);
+                            intervalId = null;
+                        }
+                        // Recarrega a página APENAS se esta chamada fazia parte de um polling ativo.
+                        if (isPollingCall) {
+                            setTimeout(() => location.reload(), 2000);
+                        }
+                    }
+                } catch (error) {
+                    logsContainer.textContent += '\nErro de conexão ao buscar logs.';
+                    if (intervalId) clearInterval(intervalId);
+                }
+            };
+
+            const updateStatus = (status) => {
+                let statusHtml = '';
+                if (status === 'success') {
+                    statusHtml = `<span class="text-green-400">Sucesso</span>`;
+                } else if (status === 'failed') {
+                    statusHtml = `<span class="text-red-400">Falhou</span>`;
+                } else if (status === 'running') {
+                    statusHtml = `<span class="text-yellow-400 animate-pulse">Executando...</span>`;
+                } else {
+                    statusHtml = `<span class="text-gray-400">Pendente</span>`;
+                }
+                statusText.innerHTML = statusHtml;
+            };
+
+            const initialStatus = "{{ deployment.status }}";
+
+            if (initialStatus !== 'success' && initialStatus !== 'failed') {
+                // Passamos 'true' para indicar que estas são chamadas de polling
+                fetchLogs(true);
+                intervalId = setInterval(() => fetchLogs(true), 2000);
+            } else {
+                // Passamos 'false' para a chamada única
+                fetchLogs(false);
+            }
+        });
+    </script>
+{% endblock %}
+

@@ -1,0 +1,6 @@
+<form method="post" action="{{ path('app_server_delete', {'id': server.id}) }}" onsubmit="return confirm('Tem a certeza que deseja excluir este servidor?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ server.id) }}">
+    <button type="submit" class="inline-flex items-center justify-center px-4 py-2 bg-red-600 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-700 active:bg-red-800 transition ease-in-out duration-150">
+        Excluir Servidor
+    </button>
+</form>

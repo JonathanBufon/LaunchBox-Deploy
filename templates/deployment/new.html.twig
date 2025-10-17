@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Iniciar Novo Deploy{% endblock %}
+
+{% block body %}
+    <main class="flex-1 p-6 lg:p-10">
+        <!-- Cabeçalho -->
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 class="text-3xl font-bold text-white">Iniciar Novo Deploy</h2>
+                <p class="text-gray-400 mt-1">Selecione o projeto e o destino para a implantação.</p>
+            </div>
+            <a href="{{ path('app_deployment_index') }}" class="text-sm text-gray-400 hover:text-white transition-colors">
+                &larr; Voltar para o histórico
+            </a>
+        </header>
+
+        <div class="max-w-4xl mx-auto">
+            {{ form_start(form, {'attr': {'class': 'space-y-8'}}) }}
+
+            <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 space-y-6 shadow-lg">
+                <h3 class="text-lg font-semibold text-white mb-4 border-b border-gray-700 pb-3">Dados da Implantação</h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        {{ form_label(form.project) }}
+                        {{ form_widget(form.project) }}
+                        <div class="text-red-400 text-sm mt-1">{{ form_errors(form.project) }}</div>
+                    </div>
+                    <div>
+                        {{ form_label(form.server) }}
+                        {{ form_widget(form.server) }}
+                        <div class="text-red-400 text-sm mt-1">{{ form_errors(form.server) }}</div>
+                    </div>
+                </div>
+
+                <div>
+                    {{ form_label(form.branch) }}
+                    {{ form_widget(form.branch) }}
+                    <div class="text-red-400 text-sm mt-1">{{ form_errors(form.branch) }}</div>
+                </div>
+            </div>
+
+            <div class="flex items-center">
+                <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-200 flex items-center justify-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                    <span>Iniciar Deploy</span>
+                </button>
+            </div>
+
+            {{ form_end(form) }}
+        </div>
+    </main>
+{% endblock %}
+

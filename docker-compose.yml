@@ -1,0 +1,59 @@
+services:
+  # Serviço do PHP com o interpretador FPM
+  php:
+    build:
+      context: .
+      dockerfile: ./docker/php/Dockerfile
+    container_name: launchbox_php
+    environment:
+      # ADICIONADO: Define o fuso horário para o PHP e processos do sistema
+      - TZ=America/Sao_Paulo
+    volumes:
+      # Monta o código da aplicação dentro do container para desenvolvimento
+      - ./:/var/www/html
+      # Monta a configuração de log do FPM para maior verbosidade
+      - ./docker/php/zz-logging.conf:/usr/local/etc/php-fpm.d/zz-logging.conf
+      # Monta a configuração para aumentar o limite de memória do PHP
+      - ./docker/php/memory.ini:/usr/local/etc/php/conf.d/memory.ini
+    networks:
+      - launchbox_network
+
+  # Serviço do Nginx para servir a aplicação
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: launchbox_nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - launchbox_network
+
+  # Serviço do Banco de Dados MariaDB
+  db:
+    image: mariadb:10.6
+    container_name: launchbox_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-launchbox_deploy}
+      MYSQL_USER: ${DB_USER:-symfony}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-password}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      # Expor a porta para acesso local (opcional)
+      - "3306:3306"
+    networks:
+      - launchbox_network
+
+networks:
+  launchbox_network:
+    driver: bridge
+
+volumes:
+  db_data:
+

@@ -1,0 +1,133 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard - Painel DevOps{% endblock %}
+
+{% block body %}
+    <main class="flex-1 p-6 lg:p-10">
+        <!-- Cabeçalho -->
+        <header class="flex justify-between items-center mb-10">
+            <h2 class="text-3xl font-bold text-white">Dashboard</h2>
+        </header>
+
+        {# Exibe mensagens de sucesso (flash messages) #}
+        {% for message in app.flashes('success') %}
+            <div class="mb-6 bg-green-900/50 border border-green-700 text-green-300 px-4 py-3 rounded-lg" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <!-- Estatísticas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            <div class="bg-gray-800 p-6 rounded-lg border border-gray-700">
+                <h3 class="text-sm font-medium text-gray-400">Total de Projetos</h3>
+                <p class="text-3xl font-bold text-white mt-2">{{ totalProjects }}</p>
+            </div>
+            <div class="bg-gray-800 p-6 rounded-lg border border-gray-700">
+                <h3 class="text-sm font-medium text-gray-400">Deploys Hoje</h3>
+                <p class="text-3xl font-bold text-white mt-2">{{ deploysToday }}</p>
+            </div>
+            <div class="bg-gray-800 p-6 rounded-lg border border-gray-700">
+                <h3 class="text-sm font-medium text-gray-400">Sucesso na Semana</h3>
+                <p class="text-3xl font-bold text-green-400 mt-2">{{ successRate }}%</p>
+            </div>
+            <div class="bg-gray-800 p-6 rounded-lg border border-gray-700">
+                <h3 class="text-sm font-medium text-gray-400">Falhas na Semana</h3>
+                <p class="text-3xl font-bold text-red-400 mt-2">{{ failureRate }}%</p>
+            </div>
+        </div>
+
+        <!-- Container para os Gráficos -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Gráfico de Total de Deploys -->
+            <div class="bg-gray-800 p-6 rounded-lg border border-gray-700">
+                <h3 class="text-lg font-semibold text-white mb-4">Total de Deploys por Projeto (30 dias)</h3>
+                <div class="h-80">
+                    <canvas id="deployCountChart"></canvas>
+                </div>
+            </div>
+
+            <!-- NOVO GRÁFICO: Sucesso vs. Falha -->
+            <div class="bg-gray-800 p-6 rounded-lg border border-gray-700">
+                <h3 class="text-lg font-semibold text-white mb-4">Sucesso vs. Falha por Projeto (30 dias)</h3>
+                <div class="h-80">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <!-- Chart.js para renderizar os gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // GRÁFICO 1: Total de Deploys por Projeto
+            const deployCountCtx = document.getElementById('deployCountChart').getContext('2d');
+            new Chart(deployCountCtx, {
+                type: 'bar',
+                data: {
+                    labels: {{ deployCountChartLabels|raw }},
+                    datasets: [{
+                        label: 'Total de Deploys',
+                        data: {{ deployCountChartData|raw }},
+                        backgroundColor: 'rgba(59, 130, 246, 0.5)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 1,
+                        borderRadius: 5,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#9ca3af', stepSize: 1 } },
+                        x: { grid: { display: false }, ticks: { color: '#9ca3af' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // GRÁFICO 2: Sucesso vs. Falha por Projeto
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            new Chart(statusCtx, {
+                type: 'bar',
+                data: {
+                    labels: {{ statusChartLabels|raw }},
+                    datasets: [
+                        {
+                            label: 'Sucesso',
+                            data: {{ statusChartSuccessData|raw }},
+                            backgroundColor: 'rgba(16, 185, 129, 0.6)', // Verde
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 1,
+                        },
+                        {
+                            label: 'Falhas',
+                            data: {{ statusChartFailedData|raw }},
+                            backgroundColor: 'rgba(239, 68, 68, 0.6)', // Vermelho
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            borderWidth: 1,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        // Barras empilhadas
+                        x: { stacked: true, grid: { display: false }, ticks: { color: '#9ca3af' } },
+                        y: { stacked: true, beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#9ca3af', stepSize: 1 } }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#9ca3af' }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+{% endblock %}
+

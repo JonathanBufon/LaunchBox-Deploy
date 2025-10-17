@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Detalhes: {{ project.name }}{% endblock %}
+
+{% block body %}
+    <main class="flex-1 p-6 lg:p-10">
+        <!-- Cabeçalho -->
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 class="text-3xl font-bold text-white">Detalhes do Projeto</h2>
+                <p class="text-gray-400 mt-1">Visualizando <span class="font-semibold text-blue-400">{{ project.name }}</span></p>
+            </div>
+            <a href="{{ path('app_project_index') }}" class="text-sm text-gray-400 hover:text-white transition-colors">
+                &larr; Voltar para a lista
+            </a>
+        </header>
+
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-gray-800 rounded-lg border border-gray-700 shadow-lg overflow-hidden">
+                <div class="p-6">
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-6">
+                        <div class="sm:col-span-1">
+                            <dt class="text-sm font-medium text-gray-400">Nome do Projeto</dt>
+                            <dd class="mt-1 text-sm text-white font-semibold">{{ project.name }}</dd>
+                        </div>
+                        <div class="sm:col-span-1">
+                            <dt class="text-sm font-medium text-gray-400">Provedor</dt>
+                            <dd class="mt-1 text-sm text-white capitalize">{{ project.provider }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-gray-400">URL do Repositório</dt>
+                            <dd class="mt-1 text-sm text-white font-mono">{{ project.repositoryUrl }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-gray-400">Diretório de Deploy</dt>
+                            <dd class="mt-1 text-sm text-white font-mono">{{ project.deployDirectory }}</dd>
+                        </div>
+                        <div class="sm:col-span-1">
+                            <dt class="text-sm font-medium text-gray-400">Branch Padrão</dt>
+                            <dd class="mt-1 text-sm text-white font-mono">{{ project.defaultBranch }}</dd>
+                        </div>
+                        <div class="sm:col-span-1">
+                            <dt class="text-sm font-medium text-gray-400">Data de Criação</dt>
+                            <dd class="mt-1 text-sm text-white">{{ project.createdAt ? project.createdAt|date('d/m/Y H:i') : '' }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-gray-400">Descrição</dt>
+                            <dd class="mt-1 text-sm text-gray-300 whitespace-pre-wrap">{{ project.description|default('Nenhuma descrição fornecida.') }}</dd>
+                        </div>
+                    </dl>
+                </div>
+                <div class="bg-gray-700/50 px-6 py-4 text-right">
+                    <a href="{{ path('app_project_edit', {'id': project.id}) }}" class="inline-flex items-center justify-center px-4 py-2 bg-blue-600 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 active:bg-blue-800 transition ease-in-out duration-150">
+                        Editar Projeto
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}
+

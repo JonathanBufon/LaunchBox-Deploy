@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Servidores Cadastrados{% endblock %}
+
+{% block body %}
+    <main class="flex-1 p-6 lg:p-10">
+        <!-- Cabeçalho -->
+        <header class="flex flex-col sm:flex-row justify-between sm:items-center mb-10">
+            <div>
+                <h2 class="text-3xl font-bold text-white">Servidores Cadastrados</h2>
+                <p class="text-gray-400 mt-1">Gerencie os servidores de destino para os deploys.</p>
+            </div>
+            <a href="{{ path('app_server_new') }}" class="mt-4 sm:mt-0 inline-flex items-center justify-center px-4 py-2 bg-blue-600 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 active:bg-blue-800 transition ease-in-out duration-150">
+                Novo Servidor
+            </a>
+        </header>
+
+        {# Exibe mensagens de sucesso/erro (flash messages) #}
+        {% for message in app.flashes('success') %}
+            <div class="mb-6 bg-green-900/50 border border-green-700 text-green-300 px-4 py-3 rounded-lg" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <!-- Tabela de Servidores -->
+        <div class="bg-gray-800 rounded-lg border border-gray-700 shadow-lg">
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm text-left text-gray-400">
+                    <thead class="text-xs text-gray-400 uppercase bg-gray-700/50">
+                    <tr>
+                        <th scope="col" class="px-6 py-3">Nome</th>
+                        <th scope="col" class="px-6 py-3">Host</th>
+                        <th scope="col" class="px-6 py-3">Usuário SSH</th>
+                        <th scope="col" class="px-6 py-3">Data de Criação</th>
+                        <th scope="col" class="px-6 py-3 text-right">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for server in servers %}
+                        <tr class="border-b border-gray-700 hover:bg-gray-700/40 transition-colors duration-150">
+                            <th scope="row" class="px-6 py-4 font-medium text-white whitespace-nowrap">{{ server.name }}</th>
+                            <td class="px-6 py-4 font-mono">{{ server.host }}</td>
+                            <td class="px-6 py-4 font-mono">{{ server.user }}</td>
+                            <td class="px-6 py-4">{{ server.createdAt ? server.createdAt|date('d/m/Y H:i') : '' }}</td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="flex justify-end items-center space-x-4">
+                                    <a href="{{ path('app_server_show', {'id': server.id}) }}" class="font-medium text-gray-400 hover:text-white transition-colors">Ver</a>
+                                    <a href="{{ path('app_server_edit', {'id': server.id}) }}" class="font-medium text-blue-400 hover:text-blue-300 transition-colors">Editar</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-10 text-center text-gray-500">
+                                Nenhum servidor cadastrado ainda.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+{% endblock %}
