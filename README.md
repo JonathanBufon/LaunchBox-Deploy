@@ -177,6 +177,9 @@ docker compose exec php composer install
 **5. Configurar Base de Dados**
 
 ```bash
+# Apaga o banco de dados (caso exista de uma execução anterior)
+docker compose exec php php bin/console doctrine:database:drop --force
+
 docker compose exec php php bin/console doctrine:database:create --if-not-exists
 docker compose exec php php bin/console make:migration
 docker compose exec php php bin/console doctrine:migrations:migrate -n
